@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="510" viewBox="0 0 1040 510">
+  <style>
+    .box { fill: #f7fafc; stroke: #24527a; stroke-width: 2; }
+    .head { fill: #dcecf7; stroke: #24527a; stroke-width: 2; }
+    .t { font: 16px sans-serif; fill: #162b3c; }
+    .small { font: 14px sans-serif; fill: #162b3c; }
+    .line { stroke: #394b59; stroke-width: 2; fill: none; }
+  </style>
+  <text class="t" x="30" y="34" font-weight="bold">KYUCampusGrade — Java RMI class/deployment view</text>
+  <rect class="head" x="40" y="75" width="280" height="42" rx="4"/>
+  <text class="t" x="55" y="102">«remote» GradeService</text>
+  <rect class="box" x="40" y="117" width="280" height="150" rx="4"/>
+  <text class="small" x="55" y="144">submitMark(..., requestId)</text>
+  <text class="small" x="55" y="169">getMark(studentId, unitCode)</text>
+  <text class="small" x="55" y="194">publishMarks(unitCode, requestId)</text>
+  <text class="small" x="55" y="219">subscribe / unsubscribe</text>
+  <text class="small" x="55" y="248">throws RemoteException, GradeFaultException</text>
+  <rect class="head" x="395" y="75" width="300" height="42" rx="4"/>
+  <text class="t" x="410" y="102">GradeServiceImpl</text>
+  <rect class="box" x="395" y="117" width="300" height="150" rx="4"/>
+  <text class="small" x="410" y="144">delegates marks to GradeStore</text>
+  <text class="small" x="410" y="169">request worker pool</text>
+  <text class="small" x="410" y="194">lease subscriptions</text>
+  <text class="small" x="410" y="219">separate notification pool</text>
+  <text class="small" x="410" y="248">no lock held during remote callback</text>
+  <path class="line" d="M320 168 L395 168"/>
+  <text class="small" x="332" y="157">implements</text>
+  <rect class="head" x="780" y="75" width="220" height="42" rx="4"/>
+  <text class="t" x="795" y="102">GradeStore</text>
+  <rect class="box" x="780" y="117" width="220" height="150" rx="4"/>
+  <text class="small" x="795" y="144">synchronized mark map</text>
+  <text class="small" x="795" y="169">student registry</text>
+  <text class="small" x="795" y="194">request receipts</text>
+  <text class="small" x="795" y="219">validates marks and input</text>
+  <text class="small" x="795" y="248">atomic submission count</text>
+  <path class="line" d="M695 168 L780 168"/>
+  <text class="small" x="710" y="157">uses</text>
+  <rect class="head" x="40" y="345" width="280" height="42" rx="4"/>
+  <text class="t" x="55" y="372">«remote» StudentListener</text>
+  <rect class="box" x="40" y="387" width="280" height="70" rx="4"/>
+  <text class="small" x="55" y="416">markPublished(unitCode)</text>
+  <text class="small" x="55" y="441">throws RemoteException</text>
+  <path class="line" d="M535 267 L535 315 L320 315 L320 345"/>
+  <text class="small" x="410" y="305">callback reference</text>
+  <rect class="head" x="395" y="345" width="300" height="42" rx="4"/>
+  <text class="t" x="410" y="372">StudentListenerImpl</text>
+  <rect class="box" x="395" y="387" width="300" height="70" rx="4"/>
+  <text class="small" x="410" y="416">exported student-side callback</text>
+  <text class="small" x="410" y="441">counts down notification latch</text>
+  <path class="line" d="M320 422 L395 422"/>
+  <text class="small" x="332" y="411">implements</text>
+  <rect class="head" x="780" y="345" width="220" height="42" rx="4"/>
+  <text class="t" x="795" y="372">Clients + Registry</text>
+  <rect class="box" x="780" y="387" width="220" height="70" rx="4"/>
+  <text class="small" x="795" y="416">LecturerClient</text>
+  <text class="small" x="795" y="441">StudentClient / RMI registry</text>
+  <path class="line" d="M695 422 L780 422"/>
+  <text class="small" x="710" y="411">lookup / invoke</text>
+</svg>

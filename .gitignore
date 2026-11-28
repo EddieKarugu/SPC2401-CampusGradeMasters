@@ -1,0 +1,7 @@
+/build/
+/logs/
+*.class
+*.log
+!evidence/*.log
+!evidence/**/*.log
+.DS_Store

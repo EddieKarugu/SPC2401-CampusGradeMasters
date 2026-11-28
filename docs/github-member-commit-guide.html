@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CampusGradeCrew GitHub Member Commit Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 17mm; }
+  body { font: 10pt/1.35 "Liberation Sans", Arial, sans-serif; color: #172635; }
+  h1 { font-size: 23pt; color: #16466e; margin: 0 0 8px; }
+  h2 { font-size: 16pt; color: #16466e; border-bottom: 1px solid #8daabd; padding-bottom: 4px; margin: 8px 0 12px; }
+  h3 { font-size: 11pt; color: #24527a; margin: 12px 0 4px; }
+  p, li { margin-top: 4px; margin-bottom: 5px; }
+  ul, ol { padding-left: 22px; }
+  code { font: 8.5pt "Liberation Mono", monospace; color: #173c59; }
+  pre { font: 8pt/1.28 "Liberation Mono", monospace; background: #f0f4f7; border: 1px solid #d2dce3; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; margin: 7px 0 10px; font-size: 8.5pt; }
+  th, td { border: 1px solid #879aa8; padding: 5px; vertical-align: top; }
+  th { background: #dcecf7; text-align: left; }
+  .cover { min-height: 170mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .subtitle { color: #476274; font-size: 13pt; }
+  .note { background: #fff3cd; border-left: 4px solid #d59a00; padding: 8px; }
+  .green { background: #eef7ef; border-left: 4px solid #39834a; padding: 8px; }
+  .page { page-break-before: always; }
+  .member { page-break-before: always; }
+  .meta { color: #425c6e; margin-bottom: 10px; }
+  .check { font-family: "Liberation Sans", Arial, sans-serif; }
+  .small { font-size: 8.5pt; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <h1>KIRINYAGA UNIVERSITY</h1>
+  <p class="subtitle">SPC 2401 — Distributed Operating Systems</p>
+  <h1>CampusGradeCrew</h1>
+  <p class="subtitle">GitHub Member Commit Guide</p>
+  <p>KYUCampusGrade Java RMI Group Assignment</p>
+  <p><b>Repository coordinator: Karugu Edwin Gichuki (Edwin)</b></p>
+  <p>Prepared 28 November 2026</p>
+  <p class="note"><b>Purpose:</b> give every member an individual, reviewable contribution using their own GitHub identity, a feature branch, a meaningful commit, and a reviewed pull request. This guide is instructions only; it does not create the GitHub repository or commits.</p>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="page">
+  <h2>Your first step: create and seed the repository</h2>
+  <p><b>Edwin, you are the coordinator.</b> Create the GitHub repository, invite Ian Mubiri, Fred Ng'ang'a, John Kibuya, Evanson Kinga, and <code>ewairi</code> (your own account, Karugu Edwin Gichuki, will own the repository). Prepare the required directory structure and push the shared scaffold once. The prepared project directory is named <code>SPC2401-CampusGradeCrew</code>. Create a GitHub repository with that name (if available), and initially leave it empty—do not tick GitHub's README, licence, or .gitignore options.</p>
+  <ol>
+    <li>Create the repository on GitHub, then use <b>Settings → Collaborators</b> to invite the four other members (Ian, Fred, John, and Evanson) and <code>ewairi</code>. Do not invite yourself; you own the repository. Use each invitee's actual GitHub username; display names alone cannot be invited. Have everyone accept their invitations.</li>
+    <li>Clone the empty repository. Copy the shared starter files listed below from the prepared project, create all assignment folders, and add placeholders so Git tracks each folder.</li>
+    <li>Commit and push this one shared scaffold commit to <code>main</code>. This is the one-time setup commit by the coordinator; no member feature work goes directly to main.</li>
+    <li>Protect <code>main</code> on GitHub: require pull requests and at least one review before merge. Tell all members the repository URL.</li>
+  </ol>
+  <h3>Shared scaffold files to seed</h3>
+  <p><code>.gitignore</code>, <code>README.md</code>, <code>TEAM.md</code>, <code>build.sh</code>, <code>test.sh</code>, <code>package.sh</code>, <code>run-performance.sh</code>, <code>src/README.md</code>, and <code>docs/GITHUB_WORKFLOW.md</code>. Keep the corrected roster in <code>TEAM.md</code>. Keep both PDFs in the project root as separate deliverables; do not put them in the ZIP.</p>
+  <h3>Send each member their handoff and any shared-path files</h3>
+  <table><tr><th>Member</th><th>Handoff subfolder / other assigned files to send</th></tr>
+  <tr><td>Ian Mubiri</td><td><code>contributions/ian-mubiri/</code>; no extra files.</td></tr>
+  <tr><td>Fred Ng'ang'a</td><td><code>contributions/fred-nganga/</code>, <code>tests/kyu/campusgrade/GradeStoreTest.java</code>, and <code>GradeServiceBehaviorTest.java</code>.</td></tr>
+  <tr><td>John Kibuya</td><td><code>contributions/john-kibuya/</code> and <code>tests/kyu/campusgrade/IntegrationProcessTest.java</code>.</td></tr>
+  <tr><td>Karugu Edwin Gichuki</td><td><code>contributions/edwin-gichuki/</code> and <code>tests/kyu/campusgrade/FailureProbeClient.java</code>.</td></tr>
+  <tr><td>Evanson Kinga</td><td><code>contributions/evanson-kinga/</code>, <code>docs/report.html</code>, <code>evidence/</code> outputs, and <code>scripts/plot-performance.py</code>. Keep the report PDF as its separate root-level deliverable.</td></tr></table>
+  <p>Send each member their own folder and the extra files named in their individual section. They copy their assigned files to the matching repository paths, commit on a feature branch, push, and open a PR. Do not pre-commit all member-owned code under your account: their own reviewed commits are part of the teamwork evidence.</p>
+  <pre># Linux / macOS / Git Bash: create a clean clone from the empty GitHub repository
+git clone &lt;GitHub-repository-URL&gt; campusgrade-seed
+cd campusgrade-seed
+git switch -c main
+
+# Copy only the shared scaffold files from the prepared project.
+# Replace /path/to/SPC2401-CampusGradeCrew with its real location.
+cp /path/to/SPC2401-CampusGradeCrew/.gitignore .
+cp /path/to/SPC2401-CampusGradeCrew/README.md .
+cp /path/to/SPC2401-CampusGradeCrew/TEAM.md .
+cp /path/to/SPC2401-CampusGradeCrew/build.sh .
+cp /path/to/SPC2401-CampusGradeCrew/test.sh .
+cp /path/to/SPC2401-CampusGradeCrew/package.sh .
+cp /path/to/SPC2401-CampusGradeCrew/run-performance.sh .
+mkdir -p src tests docs evidence scripts tests/kyu/campusgrade docs/diagrams evidence/integration
+cp /path/to/SPC2401-CampusGradeCrew/src/README.md src/
+cp /path/to/SPC2401-CampusGradeCrew/docs/GITHUB_WORKFLOW.md docs/
+mkdir -p contributions/ian-mubiri contributions/fred-nganga contributions/john-kibuya
+mkdir -p contributions/edwin-gichuki contributions/evanson-kinga
+touch src/.gitkeep tests/.gitkeep docs/diagrams/.gitkeep evidence/integration/.gitkeep scripts/.gitkeep
+touch contributions/ian-mubiri/.gitkeep contributions/fred-nganga/.gitkeep
+touch contributions/john-kibuya/.gitkeep contributions/edwin-gichuki/.gitkeep
+touch contributions/evanson-kinga/.gitkeep
+git add .gitignore README.md TEAM.md build.sh test.sh package.sh run-performance.sh src tests docs evidence scripts contributions
+git diff --cached --stat
+git commit -m "Add assignment repository scaffold and team workflow"
+git push -u origin main</pre>
+  <p class="small"><b>Windows PowerShell alternative:</b> use <code>Copy-Item</code> for each named shared file. Create directories with <code>New-Item -ItemType Directory -Force src,tests,docs,evidence,scripts,tests/kyu/campusgrade,docs/diagrams,evidence/integration,contributions/ian-mubiri,contributions/fred-nganga,contributions/john-kibuya,contributions/edwin-gichuki,contributions/evanson-kinga</code>. Create placeholder files with <code>New-Item -ItemType File -Force src/.gitkeep,tests/.gitkeep,docs/diagrams/.gitkeep,evidence/integration/.gitkeep,scripts/.gitkeep,contributions/ian-mubiri/.gitkeep,contributions/fred-nganga/.gitkeep,contributions/john-kibuya/.gitkeep,contributions/edwin-gichuki/.gitkeep,contributions/evanson-kinga/.gitkeep</code>. Then run the same Git commands in PowerShell.</p>
+  <p class="note"><b>Members do not push directly to main.</b> “Just commit” means they commit their piece to their own feature branch and submit a PR for review. Seed the shared files and folder placeholders only; member contributions remain uncommitted until each member creates their own PR.</p>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="page">
+  <h2>Every member: standard branch → commit → pull request</h2>
+  <ol>
+    <li>Use your own GitHub account. Set your local author name and email to the identity associated with that account. Never commit as another member.</li>
+    <li>Clone the repository (once), enter its directory, and update your local <code>main</code>.</li>
+    <li>Create the exact feature branch printed in your section below.</li>
+    <li>Copy your assigned handoff subfolder into the repository at the same relative path. Add any explicitly listed shared files you personally own. Inspect the staged-file list before committing.</li>
+    <li>Run the checks requested for your work. Do not commit <code>build/</code>, <code>*.class</code>, secrets, or unrelated member folders.</li>
+    <li>Make one or more small commits with meaningful messages, then push your branch to GitHub.</li>
+    <li>Open a pull request from your branch to <code>main</code>, assign the reviewer listed for you, explain what changed and what tests ran, and link any evidence.</li>
+    <li>Wait for the review. Respond to comments with a follow-up commit on the same branch. Merge only after approval and required checks; do not push directly to <code>main</code>.</li>
+  </ol>
+  <h3>Common clone and identity commands</h3>
+  <pre># HTTPS option (GitHub may request browser authentication/token)
+git clone https://github.com/&lt;OWNER&gt;/SPC2401-CampusGradeCrew.git
+cd SPC2401-CampusGradeCrew
+
+# Or SSH option, if your SSH key is already added to your GitHub account:
+# git clone git@github.com:&lt;OWNER&gt;/SPC2401-CampusGradeCrew.git
+# cd SPC2401-CampusGradeCrew
+
+git config user.name "Your real name"
+git config user.email "Email associated with your GitHub account"
+git switch main
+git pull --ff-only origin main
+git switch -c &lt;your-branch-from-your-section&gt;</pre>
+  <h3>Inspect, commit, and push</h3>
+  <pre>git status --short
+git add &lt;only-the-paths-in-your-section&gt;
+git diff --cached --check
+git diff --cached --stat
+git commit -m "&lt;short, accurate description of your work&gt;"
+git push -u origin &lt;your-branch-from-your-section&gt;</pre>
+  <h3>Open the PR: choose either method</h3>
+  <p><b>GitHub website:</b> open the repository → select “Compare &amp; pull request” for your pushed branch → base <code>main</code> → write title/body → assign the named reviewer → create PR.</p>
+  <p><b>GitHub CLI alternative:</b> after <code>gh auth login</code>, run <code>gh pr create --base main --head &lt;your-branch&gt; --title "&lt;clear title&gt;" --body "&lt;summary and tests&gt;" --reviewer &lt;reviewer-GitHub-username&gt;</code>. Replace the reviewer placeholder with the reviewer's actual GitHub handle.</p>
+  <p class="note">Commit as yourself; request review using the teammate's GitHub handle, not their display name alone.</p>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="member">
+  <h2>Ian Mubiri</h2>
+  <p class="meta"><b>Registration:</b> CT101/G/18675/23 &nbsp; | &nbsp; <b>Role:</b> RMI API and fault contract &nbsp; | &nbsp; <b>Reviewer:</b> Fred Ng'ang'a</p>
+  <p><b>Branch:</b> <code>feature/ian-rmi-api</code></p>
+  <p><b>Commit these paths:</b></p>
+  <pre>contributions/ian-mubiri/</pre>
+  <ol>
+    <li>Open your <code>ian-mubiri</code> handoff folder and review <code>TASK.md</code>. Copy that folder into the repository's <code>contributions/</code> directory so the resulting path is <code>contributions/ian-mubiri/</code>.</li>
+    <li>Check the remote interface signatures and declared exceptions match the assignment; make any agreed API-contract corrections and document what you changed.</li>
+    <li>Start the branch and stage only your folder:</li>
+  </ol>
+  <pre>git switch main
+git pull --ff-only origin main
+git switch -c feature/ian-rmi-api
+git add contributions/ian-mubiri/
+git diff --cached --check
+git diff --cached --stat
+git commit -m "Define GradeService RMI contract"
+git push -u origin feature/ian-rmi-api</pre>
+  <ol start="4">
+    <li>Open a PR to <code>main</code>, assign Fred by his GitHub handle, and describe the remote methods, callback reference, checked fault contract, and checks performed.</li>
+    <li>Review Fred's service/store PR when requested. Leave a useful review comment or approval on GitHub; update the contribution statement after your real commit and review exist.</li>
+  </ol>
+  <p class="note">If your folder contents were already included in the repository's initial commit, don't make an empty/no-op commit. Make a real API improvement or testable clarification, then commit that change in your branch.</p>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="member">
+  <h2>Fred Ng'ang'a</h2>
+  <p class="meta"><b>Registration:</b> CT101/G/18539/23 &nbsp; | &nbsp; <b>Role:</b> store, service, and concurrency &nbsp; | &nbsp; <b>Reviewer:</b> Ian Mubiri</p>
+  <p><b>Branch:</b> <code>feature/fred-grade-service</code></p>
+  <p><b>Commit these paths:</b></p>
+  <pre>contributions/fred-nganga/
+tests/kyu/campusgrade/GradeStoreTest.java
+tests/kyu/campusgrade/GradeServiceBehaviorTest.java</pre>
+  <ol>
+    <li>Copy your <code>fred-nganga</code> handoff folder under <code>contributions/</code>. Add the two listed tests from your assigned work handoff if those tests were sent separately.</li>
+    <li>Check validation, synchronized store changes, request-ID behavior, lease expiry, and callback dispatch outside the store lock. Run <code>./build.sh</code> and the focused tests that are available on the current branch.</li>
+    <li>Branch, stage your paths, and commit:</li>
+  </ol>
+  <pre>git switch main
+git pull --ff-only origin main
+git switch -c feature/fred-grade-service
+git add contributions/fred-nganga/ tests/kyu/campusgrade/GradeStoreTest.java tests/kyu/campusgrade/GradeServiceBehaviorTest.java
+git diff --cached --check
+git diff --cached --stat
+git commit -m "Implement concurrent grade storage and leases"
+git push -u origin feature/fred-grade-service</pre>
+  <ol start="4">
+    <li>Open your PR to <code>main</code>, request Ian's review, and describe synchronization, validation, leases, callback isolation, and test output.</li>
+    <li>Review Ian's API PR and record your review on GitHub. Merge only after approval and address comments on your own branch.</li>
+  </ol>
+  <p class="note">Some tests need Ian's interfaces and other merged components. If a standalone branch cannot compile yet, state that dependency in the PR and rerun <code>./test.sh</code> after the prerequisite PRs merge.</p>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="member">
+  <h2>John Kibuya</h2>
+  <p class="meta"><b>Registration:</b> CT101/G/18846/23 &nbsp; | &nbsp; <b>Role:</b> student callback and integration &nbsp; | &nbsp; <b>Reviewer:</b> Evanson Kinga</p>
+  <p><b>Branch:</b> <code>feature/john-student-client</code></p>
+  <p><b>Commit these paths:</b></p>
+  <pre>contributions/john-kibuya/
+tests/kyu/campusgrade/IntegrationProcessTest.java</pre>
+  <ol>
+    <li>Copy your <code>john-kibuya</code> folder into <code>contributions/</code>; add the integration test file if it is provided separately from your handoff folder.</li>
+    <li>Verify the student callback exports correctly, subscribes to the requested unit, receives a published event, and unsubscribes. Check that the integration test starts independent registry, server, student, and lecturer processes.</li>
+    <li>Run <code>./build.sh</code> and <code>./test.sh</code> when the service/API dependencies are available. Stage only the assigned paths:</li>
+  </ol>
+  <pre>git switch main
+git pull --ff-only origin main
+git switch -c feature/john-student-client
+git add contributions/john-kibuya/ tests/kyu/campusgrade/IntegrationProcessTest.java
+git diff --cached --check
+git diff --cached --stat
+git commit -m "Add student callback and RMI integration test"
+git push -u origin feature/john-student-client</pre>
+  <ol start="4">
+    <li>Open a PR to <code>main</code>, request Evanson's review, and include the actual integration-test result and log/evidence path.</li>
+    <li>Review Karugu's lecturer-client PR and record your review. After merge, check your branch for conflicts and rerun the integration test.</li>
+  </ol>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="member">
+  <h2>Karugu Edwin Gichuki</h2>
+  <p class="meta"><b>Registration:</b> CT101/G/18259/23 &nbsp; | &nbsp; <b>Role:</b> lecturer client and fault handling &nbsp; | &nbsp; <b>Reviewer:</b> John Kibuya</p>
+  <p class="note"><b>As coordinator:</b> make the shared scaffold commit to <code>main</code> first using the setup steps on page 2. That setup commit is separate from your own member contribution: make the lecturer-client commit below on your feature branch and submit a PR for John's review.</p>
+  <p><b>Branch:</b> <code>feature/karugu-lecturer-client</code></p>
+  <p><b>Commit these paths:</b></p>
+  <pre>contributions/edwin-gichuki/
+tests/kyu/campusgrade/FailureProbeClient.java</pre>
+  <ol>
+    <li>Copy the <code>edwin-gichuki</code> task folder to <code>contributions/</code>. Include the failure-probe test file if supplied separately.</li>
+    <li>Verify lecturer submit/get/publish commands work, retries are bounded, retries reuse request IDs, and RemoteException failures are logged with timestamps. Do not remove a validation or network failure by silently treating it as success.</li>
+    <li>Run the build and relevant client/integration checks, then stage the assigned paths:</li>
+  </ol>
+  <pre>git switch main
+git pull --ff-only origin main
+git switch -c feature/karugu-lecturer-client
+git add contributions/edwin-gichuki/ tests/kyu/campusgrade/FailureProbeClient.java
+git diff --cached --check
+git diff --cached --stat
+git commit -m "Add lecturer retries and failure logging"
+git push -u origin feature/karugu-lecturer-client</pre>
+  <ol start="4">
+    <li>Open a PR to <code>main</code>, request John's review, and explain the timeout, retry, request-ID and failure-log evidence.</li>
+    <li>Review Evanson's testing/report PR. Record your review on GitHub and respond to any comments on your own PR.</li>
+  </ol>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="member">
+  <h2>Evanson Kinga</h2>
+  <p class="meta"><b>Registration:</b> CT101/G/18711/23 &nbsp; | &nbsp; <b>Role:</b> testing, performance, and report integration &nbsp; | &nbsp; <b>Reviewer:</b> Karugu Edwin Gichuki</p>
+  <p><b>Branch:</b> <code>feature/evanson-test-evidence</code></p>
+  <p><b>Commit these paths:</b></p>
+  <pre>contributions/evanson-kinga/
+docs/report.html
+report.pdf
+evidence/test-output.txt
+evidence/performance.csv
+evidence/performance.png
+evidence/performance-run.txt
+scripts/plot-performance.py</pre>
+  <ol>
+    <li>Copy your <code>evanson-kinga</code> folder into <code>contributions/</code>. Coordinate with the project coordinator for the shared report/evidence paths listed above if they are not in your handoff.</li>
+    <li>Run <code>./test.sh</code> and <code>./run-performance.sh</code> after the prerequisite PRs have merged. Check the report reflects the current results and calls loopback measurements loopback, not remote-host measurements.</li>
+    <li>Regenerate the PDF from the reviewed <code>docs/report.html</code> if the report changed. Stage only your report, performance and evidence paths; don't add <code>build/</code> or unrelated integration logs.</li>
+  </ol>
+  <pre>git switch main
+git pull --ff-only origin main
+git switch -c feature/evanson-test-evidence
+git add contributions/evanson-kinga/ docs/report.html report.pdf evidence/test-output.txt evidence/performance.csv evidence/performance.png evidence/performance-run.txt scripts/plot-performance.py
+git diff --cached --check
+git diff --cached --stat
+git commit -m "Add assignment report and performance evidence"
+git push -u origin feature/evanson-test-evidence</pre>
+  <ol start="4">
+    <li>Open a PR to <code>main</code>, request Karugu's review, and identify test commands, machine/JVM context, the measured thread counts, and limitations in the PR text.</li>
+    <li>Review John's integration-test PR and record your review. After all accepted PRs are merged, run the final full tests and tell the coordinator the archive can be rebuilt.</li>
+  </ol>
+  <p class="note">Evidence is only valid if it came from the stated commands and current source. Do not edit results to make performance appear better or claim tests that were not run.</p>
+</section>
+
+<div style="page-break-before: always; break-before: page;"></div>
+<section class="page">
+  <h2>When a reviewer requests changes</h2>
+  <ol>
+    <li>Open the PR's review comments and make the requested correction on the same feature branch.</li>
+    <li>Stage only the corrected assigned paths, commit with a clear message, and push the same branch. The existing PR updates automatically.</li>
+    <li>Reply to the reviewer explaining the fix and tests. Do not close the PR and create a replacement unless the coordinator asks.</li>
+  </ol>
+  <pre>git status --short
+# edit the requested files
+git add &lt;your-assigned-paths&gt;
+git diff --cached --check
+git commit -m "Address review: &lt;short correction&gt;"
+git push</pre>
+  <h2>After a PR is merged</h2>
+  <pre>git switch main
+git pull --ff-only origin main
+
+# Start your next separate task, if assigned:
+git switch -c feature/&lt;next-task&gt;</pre>
+  <h2>Coordinator: final submission checks</h2>
+  <ul class="check">
+    <li>☐ Each of the five named members has at least one meaningful commit authored using their own GitHub account.</li>
+    <li>☐ Each member has reviewed at least one teammate's PR; GitHub records the review.</li>
+    <li>☐ All PRs are reviewed and merged, <code>ewairi</code> is a collaborator, and the repository link is recorded in <code>TEAM.md</code>.</li>
+    <li>☐ Each member completes their truthful five-line contribution statement and signs it.</li>
+    <li>☐ Run <code>./build.sh</code>, <code>./test.sh</code>, and <code>./package.sh</code> from the merged repository.</li>
+    <li>☐ Create and push the final repository tag <code>v1.0</code> only after final review.</li>
+    <li>☐ Submit the report PDF, GitHub link, and ZIP as the assignment brief requests.</li>
+  </ul>
+  <h3>Optional GitHub CLI shortcuts</h3>
+  <pre># Open a pull request (replace placeholders with the actual handle and summary)
+gh pr create --base main --head feature/your-branch --title "Your PR title" --body "Summary and tests" --reviewer reviewer-handle
+
+# Check your PR and reviews
+gh pr status
+gh pr view --web</pre>
+  <p class="green"><b>Important:</b> the assignment is not complete just because member folders have been committed. The required reviewed PRs, repository collaborator, signed contributions, final tests, version tag, and upload still need completion and verification.</p>
+</section>
+</body>
+</html>
