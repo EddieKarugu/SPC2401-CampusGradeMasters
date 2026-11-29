@@ -1,0 +1,22 @@
+Build complete. Runtime: openjdk version "21.0.13.1" 2026-11-17
+UNIT_TESTS_PASS assertions=13
+2026-11-28T14:42:56.961353651Z SUBSCRIBED student=scope-student unit=SPC2401 leaseMs=60000
+2026-11-28T14:42:56.991387012Z PUBLISH_QUEUED unit=SPC1001 subscribers=0
+2026-11-28T14:42:57.093729286Z PUBLISH_QUEUED unit=SPC2401 subscribers=1
+2026-11-28T14:42:57.093854942Z CALLBACK_OK student=scope-student unit=SPC2401
+2026-11-28T14:42:57.094963201Z SUBSCRIBED student=retry-student unit=SPC2401 leaseMs=60000
+2026-11-28T14:42:57.095813545Z CALLBACK_OK student=retry-student unit=SPC2401
+2026-11-28T14:42:57.096541744Z PUBLISH_QUEUED unit=SPC2401 subscribers=2
+2026-11-28T14:42:57.096986992Z DUPLICATE_PUBLISH request=publish-retry-id unit=SPC2401
+2026-11-28T14:42:57.097005925Z CALLBACK_OK student=scope-student unit=SPC2401
+2026-11-28T14:42:57.198196069Z UNSUBSCRIBED student=retry-student
+2026-11-28T14:42:57.199097901Z SUBSCRIBED student=unsubscribed-student unit=SPC2401 leaseMs=60000
+2026-11-28T14:42:57.199856774Z UNSUBSCRIBED student=unsubscribed-student
+2026-11-28T14:42:57.201139886Z PUBLISH_QUEUED unit=SPC2401 subscribers=1
+2026-11-28T14:42:57.201422875Z CALLBACK_OK student=scope-student unit=SPC2401
+2026-11-28T14:42:57.304444443Z SUBSCRIBED student=expired-student unit=SPC2401 leaseMs=50
+2026-11-28T14:42:57.380305312Z PUBLISH_QUEUED unit=SPC2401 subscribers=1
+2026-11-28T14:42:57.380347193Z CALLBACK_OK student=scope-student unit=SPC2401
+2026-11-28T14:42:57.480915636Z UNSUBSCRIBED student=expired-student
+SERVICE_BEHAVIOR_TESTS_PASS assertions=8
+INTEGRATION_TEST_PASS registry=separate-process server=separate-process student=separate-process lecturer=separate-process offline-listener=removed server-stopped-mid-call=remote-exception-logged

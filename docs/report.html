@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPC 2401 Group Assignment — KYUCampusGrade</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font: 10pt/1.35 "Liberation Sans", Arial, sans-serif; color: #172635; }
+  h1 { font-size: 23pt; color: #16466e; margin-bottom: 5px; }
+  h2 { font-size: 16pt; color: #16466e; border-bottom: 1px solid #8daabd; padding-bottom: 4px; margin-top: 20px; }
+  h3 { font-size: 12pt; color: #24527a; margin-bottom: 4px; }
+  p { margin: 5px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 7px 0 12px; font-size: 8.5pt; }
+  th, td { border: 1px solid #8599a7; padding: 5px; vertical-align: top; }
+  th { background: #dcecf7; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .sub { color: #4a6374; font-size: 13pt; }
+  .note { background: #fff3cd; border-left: 4px solid #d59a00; padding: 8px; }
+  .calc { background: #eef4f7; padding: 7px; }
+  .page { page-break-before: always; }
+  img.diagram { width: 100%; }
+  .small { font-size: 8pt; }
+  .signature { margin-top: 8px; }
+  table.contribution { font-size: 7pt; line-height: 1.12; }
+  table.contribution th, table.contribution td { padding: 3px; }
+  pre { font-size: 8pt; background: #f1f3f5; padding: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<section class="cover">
+<h1>KIRINYAGA UNIVERSITY</h1>
+<p class="sub">SPC 2401: Distributed Operating Systems</p>
+<h1>KYUCampusGrade</h1>
+<p class="sub">Group Assignment Report</p>
+<p>CampusGradeCrew</p>
+<p>Prepared against the assignment brief supplied for SPC 2401</p>
+<p>28 November 2026</p>
+<p class="small">Sections 1–5, Section 7 test and evaluation report, and contribution statement</p>
+</section>
+
+<section class="page">
+<h2>Team roster and implementation scope</h2>
+<table><tr><th>Member</th><th>Registration / admission no. (as supplied)</th><th>Role</th></tr>
+<tr><td>Ian Mubiri</td><td>CT101/G/18675/23</td><td>RMI API and fault contract</td></tr>
+<tr><td>Fred Ng'ang'a</td><td>CT101/G/18539/23</td><td>Store, server and concurrency</td></tr>
+<tr><td>John Kibuya</td><td>CT101/G/18846/23</td><td>Student callback and integration</td></tr>
+<tr><td>Karugu Edwin Gichuki</td><td>CT101/G/18259/23</td><td>Lecturer client and retry/fault handling</td></tr>
+<tr><td>Evanson Kinga</td><td>CT101/G/18711/23</td><td>Testing, performance and evidence</td></tr></table>
+<h3>Implementation overview</h3>
+<p>The Java RMI service binds <code>GradeService</code> in a configurable registry, validates and synchronizes its marks store, and accepts exported student callbacks with finite leases. Request and callback work use separate pools. Stable request IDs make repeated submissions and publish requests idempotent. The project compiles for Java 17 and was run with the machine's installed OpenJDK 21 runtime.</p>
+<img class="diagram" src="class-diagram.svg" alt="KYUCampusGrade class diagram">
+</section>
+
+<section class="page">
+<h2>Section 1 — Remote invocation</h2>
+<h3>1.1 Call trace: submitMark("KYU001", "SPC2401", 78)</h3>
+<table><tr><th>Step / component</th><th>What happens</th><th>Message held</th></tr>
+<tr><td>1 Lecturer client</td><td>Builds arguments and a unique request ID; invokes the service proxy.</td><td>studentId, unitCode, mark, requestId</td></tr>
+<tr><td>2 Client stub</td><td>Marshals primitive/string values and the remote method identifier.</td><td>Serialized request payload</td></tr>
+<tr><td>3 Communication module</td><td>Connects to the registry-resolved server endpoint and transports RMI over TCP.</td><td>TCP/RMI request bytes</td></tr>
+<tr><td>4 Server dispatcher</td><td>Unmarshals arguments and dispatches the method on a server worker.</td><td>Typed invocation and request ID</td></tr>
+<tr><td>5 GradeService implementation</td><td>Validates, atomically writes the mark and receipt; identical retry is a no-op.</td><td>KYU001/SPC2401 → 78 plus receipt</td></tr>
+<tr><td>6 Reply path</td><td>Marshals success or a declared fault and returns it through the dispatcher, TCP and stub.</td><td>Success or serialized exception</td></tr></table>
+<h3>1.2 Invocation semantics</h3>
+<table><tr><th>Method</th><th>Semantics</th><th>Reason / server memory</th></tr>
+<tr><td>submitMark</td><td>At-most-once effect</td><td>Store request ID with student/unit/mark; same payload retry is ignored, conflicting reuse is rejected.</td></tr>
+<tr><td>getMark</td><td>At-least-once</td><td>Read is idempotent; no deduplication state is needed, although a later update can change the observed value.</td></tr>
+<tr><td>publishMarks</td><td>At-most-once per request ID</td><td>Remember request ID → unit so a retry does not fan out duplicate callbacks. A genuinely new publication gets a new ID.</td></tr></table>
+<h3>1.3 Parameters over the network</h3>
+<table><tr><th>Call / parameter</th><th>Passing</th><th>What travels</th></tr>
+<tr><td>submitMark: studentId (String)</td><td>By value</td><td>Serialized string contents, plus unit, mark and request ID.</td></tr>
+<tr><td>publishMarks: unitCode (String)</td><td>By value</td><td>Serialized unit code and publication request ID.</td></tr>
+<tr><td>subscribe: StudentListener</td><td>Remote reference</td><td>RMI stub/endpoint and object identity; callback implementation stays on the client. A crash makes the stub unreachable; lease expiry or callback failure removes it, and missed push events are not replayed.</td></tr></table>
+<h3>1.4 RemoteException from submitMark</h3>
+<table><tr><th>Cause</th><th>Mark may be stored?</th><th>Client action</th></tr>
+<tr><td>Request lost before reaching the server / server unavailable.</td><td>Probably not, but client cannot know.</td><td>Retry same request ID with bounded backoff; report after timeout.</td></tr>
+<tr><td>Server stores mark, then reply is lost or server crashes.</td><td>Yes.</td><td>Retry same ID; receipt returns success without applying twice, or query the mark.</td></tr>
+<tr><td>Invalid mark or rejected input raises a declared fault.</td><td>No.</td><td>Do not retry unchanged data; show validation message and correct input.</td></tr></table>
+</section>
+
+<section class="page">
+<h2>Section 2 — Notification, middleware and the OS</h2>
+<h3>2.1 Notification design</h3>
+<table><tr><th>Event</th><th>Publisher</th><th>Subscribers</th><th>Delivery</th></tr>
+<tr><td>Marks published for a unit</td><td>GradeService</td><td>Students subscribed to that unit</td><td>Push callback; clients then pull their own mark.</td></tr>
+<tr><td>Subscription lease expiring</td><td>GradeService lease manager</td><td>Subscribed student client</td><td>Push warning where reachable; client renews.</td></tr>
+<tr><td>Service degraded / unavailable</td><td>Server health monitor (deployment extension)</td><td>Lecturer and student clients</td><td>Pull health check; optionally push through a separate health channel.</td></tr></table>
+<p>Use a one-hour subscription lease and renew while the client is active. A laptop asleep for two days misses the push and its lease expires; the server drops its callback, and the student must reconnect, resubscribe and pull the mark.</p>
+<h3>2.2 Notification fan-out calculation</h3>
+<p class="calc">One callback = 50 ms; 2,000 callbacks × 50 ms = 100,000 ms = <b>100 s</b> sequentially. With 20 workers and evenly distributed independent callbacks, ideal time = 100 s ÷ 20 = <b>5 s</b> (plus queue/network overhead). <b>publishMarks</b> should enqueue callbacks to a bounded worker pool and return without holding a store lock; slow/offline listeners must not serialize the publisher.</p>
+<h3>2.3 Stack placement</h3>
+<table><tr><th>Task</th><th>Layer</th><th>KYUCampusGrade placement</th></tr>
+<tr><td>Convert mark object into bytes</td><td>Middleware</td><td>RMI serialization/marshalling.</td></tr>
+<tr><td>Find "GradeService" by name</td><td>Middleware</td><td>RMI registry lookup.</td></tr>
+<tr><td>Schedule threads on CPU</td><td>OS</td><td>Linux kernel scheduler.</td></tr>
+<tr><td>Send packets over TCP</td><td>OS</td><td>TCP/IP stack and network driver.</td></tr>
+<tr><td>Check lecturer may submit marks</td><td>Application</td><td>Service authorization/business policy.</td></tr>
+<tr><td>Retransmit a lost request</td><td>Middleware/client policy</td><td>Bounded retry with stable request ID; TCP retransmits packets, not the application operation.</td></tr></table>
+<h3>2.4 Network OS limitations</h3>
+<p>RMI offers location lookup (registry name rather than a hard-coded object address) and access transparency (local-looking method calls on a stub). A network OS still exposes node-level failure and administration: if the host holding the marks fails, clients can receive RemoteException and must select a replica/recover state. Kernel-level zero-copy networking or reduced-copy IPC can lower data-copy overhead.</p>
+</section>
+
+<section class="page">
+<h2>Section 3 — OS types, processes and threads</h2>
+<h3>3.1 Transparency and repair</h3>
+<table><tr><th>Problem</th><th>Transparency violated</th><th>Fix</th></tr>
+<tr><td>Moved service breaks clients with hard-coded host.</td><td>Location</td><td>Use registry/service naming or discovery.</td></tr>
+<tr><td>Each client manually switches to a backup.</td><td>Failure</td><td>Health-checked failover and stable service name; expose failures if recovery is uncertain.</td></tr>
+<tr><td>Concurrent lecturer updates overwrite unexpectedly.</td><td>Concurrency</td><td>Serialize atomic writes or use version checks/transactions.</td></tr>
+<tr><td>Separate API for cached and server marks.</td><td>Access</td><td>One interface hides whether the value is cached or remote, while exposing staleness policy.</td></tr>
+<tr><td>Replica reads show stale marks.</td><td>Replication</td><td>Use a consistency/version policy (e.g. read-after-write primary routing).</td></tr></table>
+<h3>3.2 OS choice</h3>
+<table><tr><th>Requirement</th><th>Network OS</th><th>Distributed OS</th><th>Multiprocessor OS</th></tr>
+<tr><td>Hides service location</td><td>Partial</td><td>Good</td><td>Poor across hosts</td></tr>
+<tr><td>Each campus server autonomous</td><td>Good</td><td>Partial</td><td>Poor across hosts</td></tr>
+<tr><td>Scales to 20,000 students</td><td>Partial</td><td>Good</td><td>Partial</td></tr>
+<tr><td>Survives one node failing</td><td>Poor without application replication</td><td>Good with replicated service</td><td>Poor across hosts</td></tr></table>
+<p>For three Linux servers, use a network OS with application-level replication and monitoring. It fits the existing autonomous servers and permits incremental deployment. Its location/failure transparency is weaker, so discovery, replication and failover must be supplied above the OS.</p>
+<h3>3.3 Thread architecture</h3>
+<p>Choose a fixed worker pool: five lecturers produce low write load, while 2,000 student requests arrive in a burst. A bounded pool reuses workers and limits resource growth while queues absorb brief peaks. Its drawback is queue delay/saturation; expose queue metrics and apply back-pressure or scale the pool with tested bounds.</p>
+<h3>3.4 Notifier as a thread or process</h3>
+<table><tr><th>Property</th><th>Thread in server process</th><th>Separate process</th></tr>
+<tr><td>Address space</td><td>Shared; simple queue and store access.</td><td>Isolated; needs IPC/serialization.</td></tr>
+<tr><td>Creation cost</td><td>Lower.</td><td>Higher.</td></tr>
+<tr><td>Context switch</td><td>Usually lower overhead.</td><td>Usually higher.</td></tr>
+<tr><td>Crash effect</td><td>Process-wide failure is possible.</td><td>Notifier failure can be isolated/restarted.</td></tr></table>
+<p>Use a bounded notifier thread pool inside the service for this assignment, with callback timeouts and health monitoring. Split it into a process if fault isolation or independent scaling becomes a requirement.</p>
+</section>
+
+<section class="page">
+<h2>Section 4 — Threads, synchronization and invocation cost</h2>
+<h3>4.1 Race in the supplied code</h3>
+<p>Two submitters can both read the same <code>submitted</code> value, write different marks, and both store the same incremented count. The unsynchronized <code>HashMap</code> can also be corrupted by concurrent writes; synchronize the complete state transition or use suitable concurrent structures and atomic counters. Retrieval must handle an absent mark rather than unboxing null.</p>
+<h3>4.2 Callback deadlock</h3>
+<p>The publisher enters synchronized <code>publishMarks</code> and holds the service monitor. It makes a synchronous callback while holding that monitor. The client callback calls synchronized <code>getMark</code>; the reentrant RMI server call waits for that same monitor, while the publisher waits for the callback to return: a lock/wait cycle. Snapshot subscription references under synchronization, release it, then invoke callbacks on the separate notification pool; this implementation never holds the store lock during callback dispatch.</p>
+<h3>4.3 Throughput</h3>
+<p class="calc">Each request uses 4 ms CPU + 6 ms disk wait = 10 ms single-thread service time. (i) One thread: 1 / 0.010 s = <b>100 requests/s</b>. (ii) To keep the CPU busy through a 6 ms disk wait, require N × 4 ms ≥ 4 ms + 6 ms, so N ≥ 2.5; use <b>3 kernel threads</b> to reach the one-core CPU ceiling 1 / 0.004 s = <b>250 requests/s</b>. (iii) If a user-level thread blocks the whole process on disk, no other request runs: <b>100 requests/s</b>. More than three kernel threads cannot exceed the single CPU's 250 CPU-bound requests/s and add scheduling/memory overhead (though may help if the assumptions change).</p>
+<h3>4.4 Invocation cost</h3>
+<p class="calc">One call = 0.2 + 0.3 + 0.4 + 1.0 + 0.1 = <b>2.0 ms</b>. Three sequential calls = 3 × 2 = <b>6.0 ms</b>. Three ideal concurrent independent calls handled in parallel = <b>2.0 ms</b> wall time (excluding contention). LRPC avoids network and acknowledgement round trips for same-machine IPC, reduces copying and context-switch overhead; argument conversion/marshalling is not necessarily eliminated.</p>
+</section>
+
+<section class="page">
+<h2>Section 5 — Amoeba case study</h2>
+<h3>5.1 Mapping</h3>
+<table><tr><th>KYUCampusGrade element</th><th>Amoeba equivalent and role</th></tr>
+<tr><td>Lecturer's office PC</td><td>Amoeba workstation; user interface and client process, accessing remote services by capability.</td></tr>
+<tr><td>GradeService host</td><td>Server process on a processor-pool node; provides marks operations.</td></tr>
+<tr><td>Registry lookup</td><td>Directory service resolves a service/object name to a capability.</td></tr>
+<tr><td>Spare server CPUs</td><td>Processor pool allocated to server work on demand.</td></tr></table>
+<h3>5.2 Capability attenuation</h3>
+<p>The issuer creates a new capability with the same <b>port</b> (target service), same <b>object</b> (unit marks), and a reduced <b>rights</b> bitmask containing read but not write. It computes a fresh cryptographic <b>check</b> using the server-held secret and the port/object/rights fields. A student cannot add the write bit and create a valid check without that secret; the server verifies the check and rights on every request.</p>
+<h3>5.3 Amoeba communication</h3>
+<pre>server:
+  start 4 workers
+  each worker loops:
+    request = getreq(service_port)
+    if request.rights lacks operation_right: putrep(request, DENIED)
+    else:
+      reply = dispatch(request.object, request.payload)
+      putrep(request, reply)
+
+client:
+  cap = directory_lookup("GradeService/SPC2401")
+  reply = trans(cap, GET_MARK, student_id)
+  check reply; display mark
+
+publish path: send the event to an Amoeba group-communication group
+of subscribers, then each student pulls their own mark.</pre>
+<h3>5.4 Evaluation</h3>
+<table><tr><th>Item</th><th>KYUCampusGrade observation</th></tr>
+<tr><td>Strength 1</td><td>Capabilities combine object naming and unforgeable rights for read-only student access.</td></tr>
+<tr><td>Strength 2</td><td>Processor-pool model can allocate spare compute resources to service load.</td></tr>
+<tr><td>Weakness 1</td><td>Legacy system with a small current tooling/deployment ecosystem.</td></tr>
+<tr><td>Weakness 2</td><td>Distributed service availability still requires replicated state and operational recovery.</td></tr>
+<tr><td>Modern lesson</td><td>Use explicit capabilities/least privilege and design remote interfaces around failure rather than pretending remote calls are local.</td></tr></table>
+</section>
+
+<section class="page">
+<h2>Section 7 — Testing and evaluation</h2>
+<h3>7.1 Test plan and actual outcomes</h3>
+<table><tr><th>ID</th><th>Function</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr>
+<tr><td>T01</td><td>submitMark</td><td>KYU001/SPC2401/78</td><td>Store mark once</td><td>Stored and read back 78</td><td>Pass</td></tr>
+<tr><td>T02</td><td>submitMark</td><td>Mark 150</td><td>INVALID_MARK, no write</td><td>INVALID_MARK</td><td>Pass</td></tr>
+<tr><td>T03</td><td>submitMark</td><td>Mark -1</td><td>INVALID_MARK, no write</td><td>INVALID_MARK</td><td>Pass</td></tr>
+<tr><td>T04</td><td>submitMark retry</td><td>Same request ID and payload twice</td><td>One state change</td><td>Second result was duplicate; count remained 1</td><td>Pass</td></tr>
+<tr><td>T05</td><td>submitMark retry</td><td>Reuse ID with different mark</td><td>IDEMPOTENCY_CONFLICT</td><td>IDEMPOTENCY_CONFLICT</td><td>Pass</td></tr>
+<tr><td>T06</td><td>getMark</td><td>Unknown student</td><td>UNKNOWN_STUDENT</td><td>UNKNOWN_STUDENT</td><td>Pass</td></tr>
+<tr><td>T07</td><td>getMark</td><td>Known student, no unit mark</td><td>MARK_NOT_FOUND</td><td>MARK_NOT_FOUND</td><td>Pass</td></tr>
+<tr><td>T08</td><td>submitMark concurrency</td><td>40 simultaneous distinct writers</td><td>No lost count/deadlock</td><td>40 completed; count 40</td><td>Pass</td></tr>
+<tr><td>T09</td><td>subscribe/publish</td><td>SPC2401 subscriber, publish SPC2401</td><td>Callback with unit code</td><td>Callback arrived</td><td>Pass</td></tr>
+<tr><td>T10</td><td>subscribe/publish</td><td>SPC2401 subscriber, publish SPC1001</td><td>No callback</td><td>0 callbacks</td><td>Pass</td></tr>
+<tr><td>T11</td><td>publish retry</td><td>Same request ID twice</td><td>One notification</td><td>Duplicate publish recorded; no second delivery</td><td>Pass</td></tr>
+<tr><td>T12</td><td>unsubscribe</td><td>Unsubscribe then publish</td><td>No callback</td><td>0 callbacks</td><td>Pass</td></tr>
+<tr><td>T13</td><td>subscribe lease</td><td>Zero lease / expired lease</td><td>Reject zero; skip expired callback</td><td>INVALID_LEASE; no expired callback</td><td>Pass</td></tr>
+<tr><td>T14</td><td>RMI client/server</td><td>Registry, server, student and lecturer as separate processes</td><td>Every core call works; callback arrives</td><td>Submitted/read 78; notification arrived</td><td>Pass</td></tr>
+<tr><td>T15</td><td>Callback failure</td><td>Terminate subscribed student process, then publish</td><td>Remove failed callback; notify healthy client</td><td>CALLBACK_FAILED for offline student; CALLBACK_OK for active student</td><td>Pass</td></tr>
+<tr><td>T16</td><td>Timeout/failure retry</td><td>Pause server processing, stop server during getMark</td><td>Bounded retries and timestamped RemoteException</td><td>Server stopped in-flight; two retry failures logged (EOF, connection refused)</td><td>Pass</td></tr>
+<tr><td>T17</td><td>Performance</td><td>Local and RMI-loopback; 1,2,4,8,16 workers</td><td>CSV and plot with mean/throughput</td><td>All ten rows generated; graph saved</td><td>Pass</td></tr></table>
+<p class="small">Automated output is in <code>evidence/test-output.txt</code>; subprocess logs are in <code>evidence/integration/</code>; measurements and graph are <code>evidence/performance.csv</code> and <code>evidence/performance.png</code>.</p>
+<h3>7.2 Unit and integration tests</h3>
+<p>Dependency-free Java tests cover GradeStore validation, idempotency, unknown/missing marks and 40 concurrent submissions. Service behavior tests cover scoped callbacks, publish deduplication, unsubscribe and lease validity. The integration harness starts the registry, server, student callback, and lecturer clients as separate JVM processes and verifies mark retrieval and callback delivery. Run <code>./test.sh</code>.</p>
+<h3>7.3 Concurrency and failure evaluation</h3>
+<p>Forty concurrent submissions completed with all 40 accepted and no deadlock. In the separate-process failure test the subscribed student's process was forcibly stopped; its callback failed and was removed, while the remaining student still received the event. A second drill injected a five-second server-processing delay, started a getMark call, then killed the server; the client logged a timeout/EOF and a bounded retry ending in connection refused. This verifies server-stop handling but is not a WAN network-delay simulation. The observed submit and publish retries are at-most-once effects because request IDs are remembered; getMark is a repeatable read.</p>
+<h3>7.4 Performance</h3>
+<p>Numbers below are one run on the local machine; local means in-process GradeStore lookup and RMI means loopback RMI in the same host, not a second physical host.</p>
+<table><tr><th>Workers</th><th>Local mean ms</th><th>Local req/s</th><th>RMI loopback mean ms</th><th>RMI loopback req/s</th></tr>
+<tr><td>1</td><td>0.017734</td><td>51,102</td><td>0.076516</td><td>12,712</td></tr>
+<tr><td>2</td><td>0.003378</td><td>454,751</td><td>0.056485</td><td>33,659</td></tr>
+<tr><td>4</td><td>0.000815</td><td>906,356</td><td>0.083817</td><td>46,334</td></tr>
+<tr><td>8</td><td>0.000987</td><td>868,866</td><td>0.095856</td><td>80,125</td></tr>
+<tr><td>16</td><td>0.000178</td><td>1,600,180</td><td>0.171855</td><td>81,031</td></tr></table>
+<img class="diagram" src="../evidence/performance.png" alt="Measured latency and throughput chart">
+<p>The local timings become dominated by timer resolution and very small operations under concurrency, so do not treat them as physical service limits. RMI loopback throughput increases across these worker counts while measured mean latency varies; the local curve fluctuates at timer-scale durations. These in-memory results exceed the 100/250 requests/s disk-I/O model in 4.3 because this benchmark performs no 6 ms disk wait. The measured RMI overhead is below the illustrative 2 ms call budget in 4.4 because the values there are assumed component costs and the loopback benchmark is not a WAN network.</p>
+<h3>7.5 Defects and limits</h3>
+<p><b>Found/fixed:</b> concurrency test originally waited for more ready workers than its pool could run (fixed by starting all 40 workers); submission now validates bounds, serializes state updates and detects request-ID conflicts; callback work moved outside shared-state locks. <b>Limits:</b> only loopback RMI was measured, not a remote campus network; actual network latency/jitter was not injected; performance is a single local run and has no confidence intervals.</p>
+</section>
+
+<section>
+<h2>Contribution statement — complete and sign</h2>
+<p>Each member must replace these prompts with five truthful lines about personally completed work and evidence, then sign. No individual work or signature is asserted here.</p>
+<table class="contribution"><colgroup><col style="width:18%"><col style="width:61%"><col style="width:21%"></colgroup>
+<tr><th>Member</th><th>Five-line statement (complete)</th><th>Signature / date</th></tr>
+<tr><td>Ian Mubiri</td><td>1. Work: ________<br>2. Files: ________<br>3. Test/review: ________<br>4. Commit/PR: ________<br>5. Learning: ________</td><td>___________</td></tr>
+<tr><td>Fred Ng'ang'a</td><td>1. Work: ________<br>2. Files: ________<br>3. Test/review: ________<br>4. Commit/PR: ________<br>5. Learning: ________</td><td>___________</td></tr>
+<tr><td>John Kibuya</td><td>1. Work: ________<br>2. Files: ________<br>3. Test/review: ________<br>4. Commit/PR: ________<br>5. Learning: ________</td><td>___________</td></tr>
+<tr><td>Karugu Edwin Gichuki</td><td>1. Work: ________<br>2. Files: ________<br>3. Test/review: ________<br>4. Commit/PR: ________<br>5. Learning: ________</td><td>___________</td></tr>
+<tr><td>Evanson Kinga</td><td>1. Work: ________<br>2. Files: ________<br>3. Test/review: ________<br>4. Commit/PR: ________<br>5. Learning: ________</td><td>___________</td></tr></table>
+</section>
+</body>
+</html>
