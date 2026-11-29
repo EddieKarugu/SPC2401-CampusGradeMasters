@@ -3,8 +3,7 @@
 Java RMI grading service for the SPC 2401 Distributed Operating Systems group assignment.
 
 ## Requirements
-
-- Java 17 or newer. This project compiles with `javac --release 17` and was verified with the machine's installed OpenJDK 21 runtime.
+- Java 17 or newer. This project compiles with `javac --release 17` and was verified with the installed OpenJDK 21 runtime.
 - Python 3 and Matplotlib are needed only to create the performance graph.
 - Linux/macOS shell for the supplied scripts.
 
@@ -70,11 +69,3 @@ Configuration:
 - `src/README.md`: explains why source ownership is arranged in member folders.
 - `report.pdf` and `github-member-commit-guide.pdf` are standalone PDFs in the project root and are deliberately excluded from the ZIP package.
 - `docs/github-member-commit-guide.html`: source for the member commit guide. Regenerate the root-level guide PDF with `python3 scripts/build-member-guide.py`.
-
-## Submission checklist
-
-- [ ] Each member completes their assigned task card, commits from their own branch, and reviews a teammate's pull request.
-- [ ] Replace the pending GitHub URL in `TEAM.md`, invite `ewairi` as collaborator, and tag the completed GitHub repository `v1.0`.
-- [ ] Each member writes and signs their five-line contribution statement in `TEAM.md`.
-- [ ] Read the report's stated local-network and failure-injection test limitations before submission.
-- [ ] Rebuild and run `./test.sh`, then recreate the ZIP with `./package.sh`.
