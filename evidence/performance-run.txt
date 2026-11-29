@@ -1,0 +1,14 @@
+Build complete. Runtime: openjdk version "21.0.13.1" 2026-11-17
+2026-11-28T11:55:00.073712646Z SUBMITTED student=KYU-PERF unit=SPC2401 mark=85 request=performance-seed
+BENCHMARK mode=local workers=1 calls=1000 meanMs=0.017734 throughput=51102.11/s
+BENCHMARK mode=rmi-loopback workers=1 calls=1000 meanMs=0.076516 throughput=12712.05/s
+BENCHMARK mode=local workers=2 calls=2000 meanMs=0.003378 throughput=454750.82/s
+BENCHMARK mode=rmi-loopback workers=2 calls=2000 meanMs=0.056485 throughput=33659.12/s
+BENCHMARK mode=local workers=4 calls=4000 meanMs=0.000815 throughput=906355.57/s
+BENCHMARK mode=rmi-loopback workers=4 calls=4000 meanMs=0.083817 throughput=46333.74/s
+BENCHMARK mode=local workers=8 calls=8000 meanMs=0.000987 throughput=868865.59/s
+BENCHMARK mode=rmi-loopback workers=8 calls=8000 meanMs=0.095856 throughput=80124.60/s
+BENCHMARK mode=local workers=16 calls=16000 meanMs=0.000178 throughput=1600180.18/s
+BENCHMARK mode=rmi-loopback workers=16 calls=16000 meanMs=0.171855 throughput=81031.10/s
+PERFORMANCE_RESULTS_WRITTEN path=evidence/performance.csv runtime=21.0.13.1+2-1-24.04.1-Ubuntu
+PERFORMANCE_GRAPH_WRITTEN path=evidence/performance.png
